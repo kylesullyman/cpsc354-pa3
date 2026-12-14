@@ -1,0 +1,45 @@
+?start: exp
+      | exp (";;" exp)+             -> seq
+
+?exp: "\\" NAME "." exp             -> lam
+      | "if" exp "then" exp "else" exp      -> if
+      | "let" NAME "=" exp "in" exp         -> let
+      | "letrec" NAME "=" exp "in" exp      -> letrec
+      | exp0
+
+?exp0: exp1 "==" exp1               -> eq
+      | exp1 "<=" exp1              -> leq
+      | exp1
+
+?exp1: exp1 "+" exp2                -> plus
+      | exp1 "-" exp2               -> minus
+      | exp2
+
+?exp2: exp2 "*" exp3                -> times
+      | exp3
+
+?exp3: "-" exp3                     -> neg
+      | "hd" exp3                   -> hd
+      | "tl" exp3                   -> tl
+      | "fix" exp3                  -> fix
+      | exp4
+
+?exp4: exp4 exp5                    -> app
+      | exp5
+
+?exp5: exp6 ":" exp5                -> cons
+      | exp6
+
+?exp6: NAME                         -> var
+      | NUMBER                      -> num
+      | "#"                         -> nil
+      | "(" exp ")"
+
+NAME: /[a-z_][a-zA-Z0-9_]*/         
+%import common.NUMBER
+
+%import common.WS
+%ignore WS
+
+%ignore /\/\/[^\n]*/  
+%ignore /\/\*[\s\S]*?\*\//  
